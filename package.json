@@ -1,0 +1,55 @@
+{
+  "name": "filtro-cnis",
+  "version": "1.0.0",
+  "description": "Filtro de indicadores PREC-MENOR-MIN e PREM-EXT do CNIS",
+  "main": "src/electron/main.js",
+  "type": "commonjs",
+  "author": "Tiago Possidonio",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.4",
+    "inquirer": "^12.11.1",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "electron": "^40.2.1",
+    "electron-builder": "^26.7.0"
+  },
+  "build": {
+    "appId": "com.cmdautomacao.filtrocnis",
+    "productName": "Filtro CNIS",
+    "copyright": "Copyright © Tiago Possidonio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      ".env"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

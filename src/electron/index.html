@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Filtro CNIS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div>
+          <h1>Filtro CNIS</h1>
+        </div>
+      </header>
+      <div id="status" class="status info">Aplicando para filtrar indicadores PREC-MENOR-MIN e PREM-EXT</div>
+      <section class="card flow">
+        <div class="step">
+          <div class="step-title">1) PDF</div>
+          <div class="step-row">
+            <button id="btnSelect" class="btn">Selecionar PDF</button>
+            <input id="pdfPath" placeholder="Caminho do PDF…" />
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-title">2) Pasta de destino</div>
+          <div class="step-row">
+            <button id="btnPickOutput" class="btn">Escolher pasta</button>
+            <input id="outputDir" placeholder="Caminho da pasta (obrigatório)" />
+            <button id="btnOpenFolder" class="btn ghost" disabled>Abrir pasta</button>
+          </div>
+        </div>
+
+        <div class="step actions">
+          <button id="btnRun" class="btn primary big" disabled>▶ Processar</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Resultados</h2>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">PREC encontrados</div>
+            <div id="countPrec" class="kpi-value">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">PREM-EXT encontrados</div>
+            <div id="countPrem" class="kpi-value">—</div>
+          </div>
+        </div>
+
+        <div id="files" class="files"></div>
+
+        <div class="row">
+          <button id="btnOpenPrecCsv" class="btn" disabled>Abrir CSV (PREC)</button>
+          <button id="btnOpenPremCsv" class="btn" disabled>Abrir CSV (PREM-EXT)</button>
+        </div>
+      </section>
+
+      <!-- PREVIEW EM ROW (um embaixo do outro) -->
+      <section class="card" id="previewSection" hidden>
+        <h2>Preview</h2>
+
+        <div class="preview-block" id="previewBlockPrec" hidden>
+          <div class="preview-head">
+            <h3>PREC-MENOR-MIN</h3>
+            <span class="muted" id="previewPrecMeta"></span>
+          </div>
+          <div class="preview-surface">
+            <div id="previewPrec"></div>
+          </div>
+        </div>
+
+        <div class="preview-block" id="previewBlockPrem" hidden>
+          <div class="preview-head">
+            <h3>PREM-EXT</h3>
+            <span class="muted" id="previewPremMeta"></span>
+          </div>
+          <div class="preview-surface">
+            <div id="previewPremExt"></div>
+          </div>
+        </div>
+      </section>
+
+
+      <details id="detailsWrap" hidden>
+        <summary>Detalhes técnicos</summary>
+        <pre id="details"></pre>
+      </details>
+    </div>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>
