@@ -4,7 +4,8 @@ require("dotenv").config();
 
 const { extractTextFromPDF } = require("./utils/extractTextFromPDF");
 const { parseContribuicoes } = require("./utils/parsePrecMenorMin");
-const { parsePremExt } = require("./utils/parsePremExt"); // 👈 novo
+const { parsePremExt } = require("./utils/parsePremExt");
+const { parseIrecLc123 } = require("./utils/parseIrecLc123");
 const { exportCSV } = require("./utils/exportCSV");
 
 function ensureDir(dir) {
@@ -39,6 +40,7 @@ async function run(pdfPath, options = {}) {
   // arquivos separados
   const csvPrecPath = path.join(outputDir, `${base}-prec-menor-min.csv`);
   const csvPremExtPath = path.join(outputDir, `${base}-prem-ext.csv`);
+  const csvIrecLc123Path = path.join(outputDir, `${base}-irec-lc123.csv`);
 
   // 1) extrair texto
   const text = await extractTextFromPDF(absPdfPath);
@@ -46,14 +48,17 @@ async function run(pdfPath, options = {}) {
   // 2) parsear
   const precRows = parseContribuicoes(text); // PREC-MENOR-MIN :contentReference[oaicite:3]{index=3}
   const premExtRows = parsePremExt(text);
+  const irecLc123Rows = parseIrecLc123(text);
 
-  if ((!precRows || precRows.length === 0) && (!premExtRows || premExtRows.length === 0)) {
-    throw new Error("Nenhum indicador PREC-MENOR-MIN ou PREM-EXT foi encontrado neste PDF.");
+  console.log(`Encontrados ${precRows.length} indicadores PREC-MENOR-MIN, ${premExtRows.length} PREM-EXT e ${irecLc123Rows.length} IREC-LC123.`);
+
+  if ((!precRows || precRows.length === 0) && (!premExtRows || premExtRows.length === 0) && (!irecLc123Rows || irecLc123Rows.length === 0)) {
+    throw new Error("Nenhum indicador PREC-MENOR-MIN, PREM-EXT ou IREC-LC123 foi encontrado neste PDF.");
   }
 
-  // 3) salvar CSVs (sem JSON)
+
   if (precRows?.length) {
-    exportCSV(precRows, csvPrecPath); // header padrão
+    exportCSV(precRows, csvPrecPath); 
   }
 
   if (premExtRows?.length) {
@@ -65,19 +70,31 @@ async function run(pdfPath, options = {}) {
     ]);
   }
 
+  if (irecLc123Rows?.length) {
+    exportCSV(irecLc123Rows, csvIrecLc123Path, [
+      "competencia",
+      "contribuicao",
+      "salarioContrib",
+      "dataPgto",
+      "indicador",
+    ]);
+  }
+
   return {
     pdfPath: absPdfPath,
     outputDir,
 
     csvPrecPath: precRows?.length ? csvPrecPath : null,
     csvPremExtPath: premExtRows?.length ? csvPremExtPath : null,
+    csvIrecLc123Path: irecLc123Rows?.length ? csvIrecLc123Path : null,
 
     totalPrec: precRows?.length || 0,
     totalPremExt: premExtRows?.length || 0,
+    totalIrecLc123: irecLc123Rows?.length || 0,
 
-    // previews pro Electron (8 primeiros de cada)
     previewPrec: (precRows || []),
     previewPremExt: (premExtRows || []),
+    previewIrecLc123: (irecLc123Rows || []),
   };
 }
 

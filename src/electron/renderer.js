@@ -8,6 +8,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const $btnOpenFolder = $("#btnOpenFolder");
   const $btnOpenPrecCsv = $("#btnOpenPrecCsv");
   const $btnOpenPremCsv = $("#btnOpenPremCsv");
+  const $btnOpenIrecCsv = $("#btnOpenIrecCsv");
 
   const $pdfPath = $("#pdfPath");
   const $outputDir = $("#outputDir");
@@ -15,16 +16,20 @@ window.addEventListener("DOMContentLoaded", () => {
   const $status = $("#status");
   const $countPrec = $("#countPrec");
   const $countPrem = $("#countPrem");
+  const $countIrec = $("#countIrec");
 
   // Preview section + blocks
   const $previewSection = $("#previewSection");
   const $previewBlockPrec = $("#previewBlockPrec");
   const $previewBlockPrem = $("#previewBlockPrem");
+  const $previewBlockIrec = $("#previewBlockIrec");
 
   const $previewPrec = $("#previewPrec");
   const $previewPremExt = $("#previewPremExt");
+  const $previewIrec = $("#previewIrec");
   const $previewPrecMeta = $("#previewPrecMeta");
   const $previewPremMeta = $("#previewPremMeta");
+  const $previewIrecMeta = $("#previewIrecMeta");
 
   const $files = $("#files");
 
@@ -34,6 +39,7 @@ window.addEventListener("DOMContentLoaded", () => {
   let lastOutputDir = null;
   let lastCsvPrec = null;
   let lastCsvPrem = null;
+  let lastCsvIrec = null;
 
   function esc(s) {
     return String(s ?? "")
@@ -64,7 +70,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if ($btnOpenFolder) $btnOpenFolder.disabled = isBusy || !lastOutputDir;
     if ($btnOpenPrecCsv) $btnOpenPrecCsv.disabled = isBusy || !lastCsvPrec;
     if ($btnOpenPremCsv) $btnOpenPremCsv.disabled = isBusy || !lastCsvPrem;
-
+    if ($btnOpenIrecCsv) $btnOpenIrecCsv.disabled = isBusy || !lastCsvIrec;
     document.body.classList.toggle("busy", isBusy);
   }
 
@@ -76,20 +82,24 @@ window.addEventListener("DOMContentLoaded", () => {
   function resetResultsUI() {
     if ($countPrec) $countPrec.textContent = "—";
     if ($countPrem) $countPrem.textContent = "—";
+    if ($countIrec) $countIrec.textContent = "—";
     if ($files) $files.innerHTML = "";
 
     // Preview some/none: start hidden
     if ($previewSection) $previewSection.hidden = true;
     if ($previewBlockPrec) $previewBlockPrec.hidden = true;
     if ($previewBlockPrem) $previewBlockPrem.hidden = true;
-
+    if ($previewBlockIrec) $previewBlockIrec.hidden = true;
     if ($previewPrec) $previewPrec.innerHTML = "";
     if ($previewPremExt) $previewPremExt.innerHTML = "";
+    if ($previewIrec) $previewIrec.innerHTML = "";
     if ($previewPrecMeta) $previewPrecMeta.textContent = "";
     if ($previewPremMeta) $previewPremMeta.textContent = "";
+    if ($previewIrecMeta) $previewIrecMeta.textContent = "";
 
     lastCsvPrec = null;
     lastCsvPrem = null;
+    lastCsvIrec = null;
   }
 
   function showError(message, details) {
@@ -112,16 +122,18 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderFiles(data) {
-    const { csvPrecPath, csvPremExtPath, outputDir } = data || {};
+    const { csvPrecPath, csvPremExtPath, csvIrecLc123Path, outputDir } = data || {};
 
     lastOutputDir = outputDir || null;
     lastCsvPrec = csvPrecPath || null;
     lastCsvPrem = csvPremExtPath || null;
+    lastCsvIrec = csvIrecLc123Path || null;
 
     if ($files) {
       $files.innerHTML = `
-        <div class="fileline"><b>CSV (PREC):</b> <code>${esc(csvPrecPath || "-")}</code></div>
+        <div class="fileline"><b>CSV (PREC-MENOR-MIN):</b> <code>${esc(csvPrecPath || "-")}</code></div>
         <div class="fileline"><b>CSV (PREM-EXT):</b> <code>${esc(csvPremExtPath || "-")}</code></div>
+        <div class="fileline"><b>CSV (IREC-LC123):</b> <code>${esc(csvIrecLc123Path || "-")}</code></div>
       `;
     }
 
@@ -216,14 +228,59 @@ window.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  function renderTableIrecLc123(rows) {
+      if (!rows?.length) {
+      if ($previewBlockIrec) $previewBlockIrec.hidden = true;
+      if ($previewIrecMeta) $previewIrecMeta.textContent = "";
+      if ($previewIrec) $previewIrec.innerHTML = "";
+      return false;
+    }
+
+    if ($previewBlockIrec) $previewBlockIrec.hidden = false;
+    if ($previewIrecMeta) $previewIrecMeta.textContent = `${rows.length} registros`;
+
+    const show = rows;
+    if ($previewIrec) {
+      $previewIrec.innerHTML = `
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Compet.</th>
+              <th>Contribuição</th>
+              <th>Salário Contrib.</th>
+              <th>Data Pgto</th>
+              <th>Indicador</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${show
+              .map(
+                (r) => `
+                <tr>
+                  <td>${esc(r.competencia)}</td>
+                  <td>${esc(r.contribuicao)}</td>
+                  <td>${esc(r.salarioContrib)}</td>
+                  <td>${esc(r.dataPgto)}</td>
+                  <td>${esc(r.indicador)}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+        <div class="muted">Mostrando ${show.length} de ${rows.length} registros.</div>
+      `;
+    }
+    return true;
+  }
+
   function renderPreview(data) {
     // ✅ “renderizar o section todo do preview após processar”
     // Mostra somente o que existir (blocos independentes)
     const hasPrec = renderTablePrec(data.previewPrec || []);
     const hasPrem = renderTablePremExt(data.previewPremExt || []);
-
+    const hasIrec = renderTableIrecLc123(data.previewIrecLc123 || []);
     if ($previewSection) {
-      $previewSection.hidden = !(hasPrec || hasPrem);
+      $previewSection.hidden = !(hasPrec || hasPrem || hasIrec);
     }
   }
 
@@ -281,6 +338,12 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!res?.ok) setStatus(res?.message || "Não foi possível abrir o CSV.", "err");
   });
 
+  $btnOpenIrecCsv?.addEventListener("click", async () => {
+    if (!lastCsvIrec) return;
+    const res = await window.api.openPath(lastCsvIrec);
+    if (!res?.ok) setStatus(res?.message || "Não foi possível abrir o CSV.", "err");
+  });
+
   $btnRun?.addEventListener("click", async () => {
     try {
       clearErrorDetails();
@@ -290,14 +353,16 @@ window.addEventListener("DOMContentLoaded", () => {
       if ($previewSection) $previewSection.hidden = true;
       if ($previewBlockPrec) $previewBlockPrec.hidden = true;
       if ($previewBlockPrem) $previewBlockPrem.hidden = true;
-
+      if ($previewBlockIrec) $previewBlockIrec.hidden = true;
       setStatus("Processando PDF…", "info");
 
       if ($countPrec) $countPrec.textContent = "…";
       if ($countPrem) $countPrem.textContent = "…";
+      if ($countIrec) $countIrec.textContent = "…";
       if ($files) $files.innerHTML = "";
       if ($previewPrec) $previewPrec.innerHTML = "";
       if ($previewPremExt) $previewPremExt.innerHTML = "";
+      if ($previewIrec) $previewIrec.innerHTML = "";
       if ($previewPrecMeta) $previewPrecMeta.textContent = "";
       if ($previewPremMeta) $previewPremMeta.textContent = "";
 
@@ -327,6 +392,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
       if ($countPrec) $countPrec.textContent = String(data.totalPrec ?? 0);
       if ($countPrem) $countPrem.textContent = String(data.totalPremExt ?? 0);
+      if ($countIrec) $countIrec.textContent = String(data.totalIrecLc123 ?? 0);
 
       renderFiles(data);
       renderPreview(data);

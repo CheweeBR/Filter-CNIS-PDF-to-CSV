@@ -13,7 +13,7 @@
           <h1>Filtro CNIS</h1>
         </div>
       </header>
-      <div id="status" class="status info">Aplicando para filtrar indicadores PREC-MENOR-MIN e PREM-EXT</div>
+      <div id="status" class="status info">Aplicando para filtrar indicadores PREC-MENOR-MIN, PREM-EXT e IREC-LC123</div>
       <section class="card flow">
         <div class="step">
           <div class="step-title">1) PDF</div>
@@ -49,6 +49,10 @@
             <div class="kpi-label">PREM-EXT encontrados</div>
             <div id="countPrem" class="kpi-value">—</div>
           </div>
+          <div class="kpi">
+            <div class="kpi-label">IREC-LC123 encontrados</div>
+            <div id="countIrec" class="kpi-value">—</div>
+          </div>
         </div>
 
         <div id="files" class="files"></div>
@@ -56,6 +60,7 @@
         <div class="row">
           <button id="btnOpenPrecCsv" class="btn" disabled>Abrir CSV (PREC)</button>
           <button id="btnOpenPremCsv" class="btn" disabled>Abrir CSV (PREM-EXT)</button>
+          <button id="btnOpenIrecCsv" class="btn" disabled>Abrir CSV (IREC-LC123)</button>
         </div>
       </section>
 
@@ -80,6 +85,16 @@
           </div>
           <div class="preview-surface">
             <div id="previewPremExt"></div>
+          </div>
+        </div>
+
+        <div class="preview-block" id="previewBlockIrec" hidden>
+          <div class="preview-head">
+            <h3>IREC-LC123</h3>
+            <span class="muted" id="previewIrecMeta"></span>
+          </div>
+          <div class="preview-surface">
+            <div id="previewIrec"></div>
           </div>
         </div>
       </section>
