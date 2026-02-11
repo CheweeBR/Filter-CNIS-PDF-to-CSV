@@ -60,8 +60,6 @@ async function run(pdfPath, options = {}) {
     exportCSV(premExtRows, csvPremExtPath, [
       "competencia",
       "estabelecimentoContrat",
-      "tomador",
-      "formaPrestacaoServico",
       "remuneracao",
       "indicadores",
     ]);

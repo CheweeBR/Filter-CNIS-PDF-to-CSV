@@ -83,10 +83,6 @@ function parsePremExt(text) {
     // CNPJs (opcional)
     const cnpjs = row.match(CNPJ_RE) || [];
     const estabelecimentoContrat = cnpjs[0] || "";
-    const tomador = cnpjs[1] || "";
-
-    // Forma de prestação (opcional)
-    let formaPrestacaoServico = "";
 
     // tenta extrair texto entre remuneração e indicador
     const moneyIdx = row.indexOf(remuneracao);
@@ -94,19 +90,11 @@ function parsePremExt(text) {
       const afterMoney = row.slice(moneyIdx + remuneracao.length);
 
       const firstInd = afterMoney.match(IND_RE)?.[0];
-      if (firstInd) {
-        formaPrestacaoServico = afterMoney
-          .split(firstInd)[0]
-          .replace(/\bPREM-EXT\b/g, "")
-          .trim();
-      }
     }
 
     out.push({
       competencia,
       estabelecimentoContrat,
-      tomador,
-      formaPrestacaoServico,
       remuneracao,
       indicadores: indicadores || "PREM-EXT",
     });

@@ -192,8 +192,6 @@ window.addEventListener("DOMContentLoaded", () => {
             <tr>
               <th>Competência</th>
               <th>Estab. Contrat.</th>
-              <th>Tomador</th>
-              <th>Forma Prestação</th>
               <th>Remuneração</th>
               <th>Indicadores</th>
             </tr>
@@ -205,8 +203,6 @@ window.addEventListener("DOMContentLoaded", () => {
                 <tr>
                   <td>${esc(r.competencia)}</td>
                   <td>${esc(r.estabelecimentoContrat)}</td>
-                  <td>${esc(r.tomador)}</td>
-                  <td>${esc(r.formaPrestacaoServico)}</td>
                   <td>${esc(r.remuneracao)}</td>
                   <td>${esc(r.indicadores)}</td>
                 </tr>`
