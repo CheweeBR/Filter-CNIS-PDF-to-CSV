@@ -6,8 +6,10 @@ function parseIrecLc123(text) {
     .replace(/[ \t]+/g, " ")
     .replace(/\n+/g, "\n");
 
+  // Captura:
+  // COMPETÊNCIA  CONTRIBUIÇÃO  SALÁRIO  DATA  [qualquer coisa que NÃO avance para a próxima COMPETÊNCIA]  IREC-LC123
   const regex =
-    /(\b\d{2}\/\d{4}\b)\s+([\d.,]+)\s+([\d.,]+)\s+(\b\d{2}\/\d{2}\/\d{4}\b)\s+IREC-LC123\b/g;
+    /(\b\d{2}\/\d{4}\b)\s+([\d.,]+)\s+([\d.,]+)\s+(\b\d{2}\/\d{2}\/\d{4}\b)(?:(?!\b\d{2}\/\d{4}\b)[\s\S])*?\bIREC-LC123\b/g;
 
   const results = [];
   let match;
@@ -18,11 +20,11 @@ function parseIrecLc123(text) {
       contribuicao: match[2],
       salarioContrib: match[3],
       dataPgto: match[4],
-      indicador: "IREC-LC123"
+      indicador: "IREC-LC123",
     });
   }
 
-  return results; // SEMPRE array
+  return results;
 }
 
 module.exports = { parseIrecLc123 };
