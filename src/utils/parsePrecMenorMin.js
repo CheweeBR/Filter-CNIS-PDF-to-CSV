@@ -7,7 +7,7 @@ function parseContribuicoes(text) {
     .replace(/\n+/g, "\n");
 
   const regex =
-    /(\b\d{2}\/\d{4}\b)\s+([\d.,]+)\s+([\d.,]+)\s+(\b\d{2}\/\d{2}\/\d{4}\b)\s+PREC-MENOR-MIN\b/g;
+    /(\b\d{2}\/\d{4}\b)\s+([\d.,]+)\s+([\d.,]+)\s+(\b\d{2}\/\d{2}\/\d{4}\b)(?:(?!\b\d{2}\/\d{4}\b)[\s\S])*?\bPREC-MENOR-MIN\b/g;
 
   const results = [];
   let match;
@@ -18,11 +18,11 @@ function parseContribuicoes(text) {
       contribuicao: match[2],
       salarioContrib: match[3],
       dataPgto: match[4],
-      indicador: "PREC-MENOR-MIN"
+      indicador: "PREC-MENOR-MIN",
     });
   }
 
-  return results; // SEMPRE array
+  return results;
 }
 
 module.exports = { parseContribuicoes };
