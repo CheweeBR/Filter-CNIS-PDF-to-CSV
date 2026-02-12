@@ -21,7 +21,7 @@
     "electron-builder": "^26.7.0"
   },
   "build": {
-    "appId": "com.cmdautomacao.filtrocnis",
+    "appId": "com.tiagodev.filtrocnis",
     "productName": "Filtro CNIS",
     "copyright": "Copyright © Tiago Possidonio",
     "directories": {
@@ -33,7 +33,7 @@
       ".env"
     ],
     "win": {
-      "icon": "build/icon.ico",
+      "icon": "public/icon.ico",
       "target": [
         {
           "target": "nsis",
