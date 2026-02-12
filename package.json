@@ -1,6 +1,6 @@
 {
   "name": "filtro-cnis",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Filtro de indicadores PREC-MENOR-MIN e PREM-EXT do CNIS",
   "main": "src/electron/main.js",
   "type": "commonjs",
